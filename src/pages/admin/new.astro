@@ -1,0 +1,248 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AdminNav from '../../components/AdminNav.astro';
+---
+
+<Layout title="New Post | Admin Dashboard">
+  <div class="admin-container">
+    <AdminNav />
+    
+    <main class="admin-content">
+      <div class="admin-header">
+        <h1>Create New Post</h1>
+        <a href="/admin" class="btn-secondary">Cancel</a>
+      </div>
+
+      <div class="form-card">
+        <form id="new-post-form">
+          <div class="form-group">
+            <label for="title">Post Title</label>
+            <input type="text" id="title" name="title" required placeholder="Enter an engaging title..." />
+          </div>
+
+          <div class="form-group">
+            <label for="slug">Slug (Optional)</label>
+            <input type="text" id="slug" name="slug" placeholder="custom-url-slug (auto-generated if left blank)" />
+          </div>
+
+          <div class="form-group">
+            <label for="coverImage">Cover Image URL</label>
+            <input type="url" id="coverImage" name="coverImage" placeholder="https://..." />
+          </div>
+
+          <div class="form-group">
+            <label for="excerpt">Excerpt</label>
+            <textarea id="excerpt" name="excerpt" rows="3" placeholder="A brief summary of the post..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="content">Content (Markdown supported)</label>
+            <textarea id="content" name="content" rows="15" required placeholder="Write your content here..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <label class="checkbox-label">
+              <input type="checkbox" id="published" name="published" />
+              Publish immediately
+            </label>
+            <button type="submit" class="btn-primary" id="submit-btn">Save Post</button>
+          </div>
+        </form>
+        <div id="message" class="message hidden"></div>
+      </div>
+    </main>
+  </div>
+</Layout>
+
+<script>
+  const form = document.getElementById('new-post-form');
+  const messageEl = document.getElementById('message');
+  const submitBtn = document.getElementById('submit-btn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving...';
+    
+    const formData = new FormData(e.target);
+    const data = {
+      title: formData.get('title'),
+      slug: formData.get('slug') || undefined,
+      coverImage: formData.get('coverImage') || undefined,
+      excerpt: formData.get('excerpt'),
+      content: formData.get('content'),
+      published: formData.get('published') === 'on',
+    };
+
+    try {
+      const res = await fetch('/api/posts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await res.json();
+
+      if (res.ok) {
+        messageEl.textContent = 'Post created successfully! Redirecting...';
+        messageEl.className = 'message success';
+        setTimeout(() => {
+          window.location.href = '/admin';
+        }, 1500);
+      } else {
+        messageEl.textContent = `Error: ${result.error || 'Failed to create post'}`;
+        messageEl.className = 'message error';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Save Post';
+      }
+    } catch (error) {
+      messageEl.textContent = 'A network error occurred.';
+      messageEl.className = 'message error';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Save Post';
+    }
+  });
+</script>
+
+<style>
+  .admin-container {
+    min-height: 100vh;
+  }
+
+  .admin-content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 2rem 4rem;
+  }
+
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  .admin-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #a855f7, #6b21a8);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(168, 85, 247, 0.4);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .form-card {
+    background: rgba(30, 41, 59, 0.5);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 2rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #cbd5e1;
+  }
+
+  .form-group input[type="text"],
+  .form-group input[type="url"],
+  .form-group textarea {
+    width: 100%;
+    padding: 0.75rem;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: white;
+    font-family: inherit;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: #a855f7;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #cbd5e1;
+    cursor: pointer;
+  }
+
+  .message {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 8px;
+    display: none;
+  }
+
+  .message:not(.hidden) {
+    display: block;
+  }
+
+  .message.success {
+    background: rgba(16, 185, 129, 0.1);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+
+  .message.error {
+    background: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+  }
+</style>

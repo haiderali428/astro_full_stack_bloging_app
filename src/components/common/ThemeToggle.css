@@ -1,0 +1,58 @@
+.theme-toggle-btn {
+  position: relative;
+  padding: 0.6rem;
+  border-radius: 0.75rem;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+:global(html.light) .theme-toggle-btn {
+  background: rgba(241, 245, 249, 0.8);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.theme-toggle-btn:hover {
+  background: rgba(30, 41, 59, 0.8);
+  transform: translateY(-1px);
+}
+
+:global(html.light) .theme-toggle-btn:hover {
+  background: rgba(226, 232, 240, 0.8);
+}
+
+.icon-wrapper {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sun-icon, .moon-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sun-icon {
+  color: #475569;
+}
+
+.moon-icon {
+  color: #fbbf24;
+}
+
+.theme-toggle-btn:hover .sun-icon {
+  transform: rotate(15deg);
+  color: #0f172a;
+}
+
+.theme-toggle-btn:hover .moon-icon {
+  transform: rotate(90deg);
+}

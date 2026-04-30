@@ -1,11 +1,196 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Header from '../components/common/Header.astro';
+import BlogCard from '../components/BlogCard.astro';
+import { getPublishedPosts } from '../lib/db';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+let featuredPosts = [];
+
+try {
+  featuredPosts = getPublishedPosts().slice(0, 3);
+} catch (e) {
+  console.error(e);
+}
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="DevBlog Pro | Insights for Developers">
+  <div class="page-container">
+    <Header />
+    
+    <main>
+      <section class="hero">
+        <div class="hero-content">
+          <h1>Master Modern <span class="gradient-text">Web Dev</span></h1>
+          <p>Level up your skills with our deep-dive tutorials, architecture discussions, and engineering insights.</p>
+          <div class="cta-buttons">
+            <a href="/blog" class="btn-primary">Read the Blog</a>
+            <a href="/admin" class="btn-secondary">Admin Access</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="featured-posts">
+        <div class="section-header">
+          <h2>Latest <span class="gradient-text">Articles</span></h2>
+          <a href="/blog" class="view-all">View all posts →</a>
+        </div>
+        
+        <div class="blog-grid">
+          {featuredPosts.length > 0 ? (
+            featuredPosts.map((post) => (
+              <BlogCard post={post} />
+            ))
+          ) : (
+            <p class="no-posts">No published posts yet.</p>
+          )}
+        </div>
+      </section>
+    </main>
+  </div>
 </Layout>
+
+<style>
+  .page-container {
+    min-height: 100vh;
+  }
+
+  .hero {
+    padding: 10rem 2rem 6rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1000px;
+    height: 1000px;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 60%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 4.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    font-size: 1.25rem;
+    color: #94a3b8;
+    max-width: 600px;
+    margin: 0 auto 3rem;
+    line-height: 1.6;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+  }
+
+  .btn-primary, .btn-secondary {
+    padding: 1rem 2rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary {
+    background: #fff;
+    color: #0f172a;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -10px rgba(255, 255, 255, 0.5);
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    backdrop-filter: blur(10px);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .featured-posts {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3rem;
+  }
+
+  .section-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .view-all {
+    color: #a855f7;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+  }
+
+  .view-all:hover {
+    color: #d8b4fe;
+  }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2.5rem;
+  }
+
+  .no-posts {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem;
+    background: rgba(30, 41, 59, 0.3);
+    border-radius: 16px;
+    color: #94a3b8;
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+  }
+
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 3rem;
+    }
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+  }
+</style>

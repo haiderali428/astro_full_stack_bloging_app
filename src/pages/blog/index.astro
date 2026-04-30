@@ -1,0 +1,158 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/common/Header.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { getPublishedPosts } from '../../lib/db';
+
+let posts = [];
+let error = null;
+
+try {
+  posts = getPublishedPosts();
+} catch (e) {
+  error = 'Failed to load posts. Please try again later.';
+  console.error(e);
+}
+---
+
+<Layout title="Blog | DevBlog Pro" description="Read the latest articles on web development, design, and technology.">
+  <div class="page-container">
+    <Header />
+    
+    <main class="main-content">
+      <section class="hero-section">
+        <div class="hero-content">
+          <h1>Explore Our <span class="gradient-text">Insights</span></h1>
+          <p>Deep dives, tutorials, and thoughts on modern software development.</p>
+        </div>
+      </section>
+
+      <section class="blog-grid-section">
+        {error && <div class="error-message">{error}</div>}
+        
+        {posts.length === 0 && !error ? (
+          <div class="empty-state">
+            <h2>No posts found</h2>
+            <p>Check back soon for new content!</p>
+          </div>
+        ) : (
+          <div class="blog-grid">
+            {posts.map((post) => (
+              <BlogCard post={post} />
+            ))}
+          </div>
+        )}
+      </section>
+    </main>
+  </div>
+</Layout>
+
+<style>
+  .page-container {
+    min-height: 100vh;
+  }
+
+  .main-content {
+    padding-top: 5rem; /* Space for fixed header */
+  }
+
+  .hero-section {
+    padding: 6rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Decorative background elements */
+  .hero-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-content p {
+    font-size: 1.25rem;
+    color: #94a3b8;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .blog-grid-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2.5rem;
+  }
+
+  .error-message {
+    text-align: center;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.1);
+    padding: 1rem;
+    border-radius: 8px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: rgba(30, 41, 59, 0.3);
+    border-radius: 16px;
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+  }
+
+  .empty-state h2 {
+    font-size: 2rem;
+    color: #e2e8f0;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-state p {
+    color: #94a3b8;
+  }
+
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 3rem;
+    }
+    
+    .blog-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

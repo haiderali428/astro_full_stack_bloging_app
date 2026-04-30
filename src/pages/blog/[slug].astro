@@ -1,0 +1,197 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/common/Header.astro';
+import { getPostBySlug } from '../../lib/db';
+import { marked } from 'marked';
+
+const { slug } = Astro.params;
+let post = null;
+let contentHtml = '';
+
+try {
+  post = getPostBySlug(slug);
+  if (post) {
+    contentHtml = marked.parse(post.content);
+  } else {
+    return Astro.redirect('/404');
+  }
+} catch (error) {
+  console.error(error);
+  return Astro.redirect('/404');
+}
+
+const wordCount = post.content.split(/\s+/).length;
+const readTime = Math.max(1, Math.ceil(wordCount / 200));
+
+const formattedDate = new Date(post.createdAt).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+});
+---
+
+<Layout title={`${post.title} | DevBlog Pro`} description={post.excerpt}>
+  <div class="page-container">
+    <Header />
+    
+    <main class="article-container">
+      <article class="post">
+        <header class="post-header">
+          <div class="meta">
+            <time datetime={post.createdAt}>{formattedDate}</time>
+            <span class="read-time">{readTime} min read</span>
+          </div>
+          <h1>{post.title}</h1>
+        </header>
+
+        {post.coverImage && (
+          <div class="cover-image">
+            <img src={post.coverImage} alt={post.title} />
+          </div>
+        )}
+
+        <div class="content" set:html={contentHtml} />
+      </article>
+    </main>
+  </div>
+</Layout>
+
+<style>
+  .page-container {
+    min-height: 100vh;
+  }
+
+  .article-container {
+    padding-top: 6rem;
+    max-width: 800px;
+    margin: 0 auto;
+    padding-bottom: 6rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .post-header {
+    margin-bottom: 3rem;
+    text-align: center;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    color: #a855f7;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+
+  .read-time {
+    color: #94a3b8;
+  }
+
+  h1 {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+  }
+
+  .cover-image {
+    margin-bottom: 4rem;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+  }
+
+  .cover-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Content Styling */
+  .content {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: #cbd5e1;
+  }
+
+  .content :global(h2) {
+    font-size: 2rem;
+    color: #f8fafc;
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  .content :global(h3) {
+    font-size: 1.5rem;
+    color: #f8fafc;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  .content :global(p) {
+    margin-bottom: 1.5rem;
+  }
+
+  .content :global(a) {
+    color: #a855f7;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .content :global(a:hover) {
+    border-color: #a855f7;
+  }
+
+  .content :global(pre) {
+    background: #1e293b;
+    padding: 1.5rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .content :global(code) {
+    font-family: monospace;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+
+  .content :global(pre code) {
+    background: none;
+    padding: 0;
+  }
+
+  .content :global(blockquote) {
+    border-left: 4px solid #a855f7;
+    margin: 2rem 0;
+    padding: 1rem 0 1rem 1.5rem;
+    color: #94a3b8;
+    font-style: italic;
+    background: rgba(168, 85, 247, 0.05);
+    border-radius: 0 8px 8px 0;
+  }
+
+  .content :global(img) {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 2rem 0;
+  }
+
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 2.5rem;
+    }
+  }
+</style>
